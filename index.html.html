@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Librairie Scolaire - Manuels Seconde & Lycée</title>
+    
+    <!-- Google Fonts: Roboto pour le corps, Merriweather pour les titres (aspect "livre") -->
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CSS Variables & Reset --- */
+        :root {
+            --primary-color: #2c3e50;
+            --primary-dark: #1a252f;
+            --accent-color: #3498db;
+            --accent-hover: #2980b9;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-light: #7f8c8d;
+            --border-radius: 12px;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 8px 16px rgba(0,0,0,0.1);
+            --shadow-hover: 0 12px 24px rgba(0,0,0,0.15);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        button { cursor: pointer; font-family: inherit; border: none; outline: none; }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            background-color: rgba(44, 62, 80, 0.95);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .nav-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Merriweather', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #ecf0f1;
+        }
+        
+        .logo i { color: var(--accent-color); }
+
+        .search-bar {
+            flex: 1;
+            margin: 0 2rem;
+            position: relative;
+            max-width: 500px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.7rem 1rem 0.7rem 2.8rem;
+            border-radius: 50px;
+            border: 1px solid transparent;
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+            transition: var(--transition);
+        }
+
+        .search-bar input::placeholder { color: rgba(255,255,255,0.6); }
+        .search-bar input:focus {
+            background-color: white;
+            color: var(--text-main);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.3);
+        }
+        .search-bar input:focus + i { color: var(--primary-color); }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255,255,255,0.6);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .nav-actions button {
+            background: none;
+            color: white;
+            font-size: 1.3rem;
+            margin-left: 1.5rem;
+            position: relative;
+            transition: transform 0.2s;
+        }
+
+        .nav-actions button:hover { transform: scale(1.1); }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 0.7rem;
+            min-width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            border: 2px solid var(--primary-color);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .cart-badge.visible { opacity: 1; }
+        .cart-badge.bump { animation: pop 0.3s ease-out; }
+
+        /* --- Main Content --- */
+        main { flex: 1; padding: 2rem 0; }
+
+        /* --- Hero Section --- */
+        .hero {
+            text-align: center;
+            padding: 4rem 1rem;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .hero h1 { font-size: 2.5rem; margin-bottom: 1rem; font-family: 'Merriweather', serif; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; opacity: 0.9; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+        }
+
+        .btn-primary { 
+            background-color: var(--accent-color); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+        .btn-primary:hover { 
+            background-color: var(--accent-hover); 
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.6);
+        }
+
+        /* --- Catalog Filters --- */
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            color: var(--text-light);
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 10px rgba(44, 62, 80, 0.3);
+        }
+
+        /* --- Book Grid --- */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+
+        .book-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            border: 1px solid transparent;
+        }
+
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: rgba(52, 152, 219, 0.2);
+        }
+
+        .book-image {
+            height: 300px; 
+            background-color: #f0f2f5;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .book-image::before {
+            content: '';
+            position: absolute;
+            left: 0; top: 0; bottom: 0; width: 15px;
+            background: linear-gradient(to right, rgba(0,0,0,0.1), transparent);
+            z-index: 2;
+        }
+
+        .book-image img {
+            max-height: 100%;
+            width: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            border-radius: 2px;
+            transform: scale(0.95);
+            transition: transform 0.4s ease;
+        }
+
+        .book-card:hover .book-image img {
+            transform: scale(1);
+        }
+
+        .grade-tag {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: var(--primary-color);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 3;
+        }
+
+        .book-details { padding: 1.5rem; flex-grow: 1; display: flex; flex-direction: column; }
+        
+        .book-title { 
+            font-family: 'Merriweather', serif;
+            font-size: 1.1rem; 
+            font-weight: 700; 
+            margin-bottom: 0.5rem; 
+            line-height: 1.4;
+            color: var(--text-main);
+        }
+        
+        .book-author { color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem; font-style: italic; }
+        
+        .book-footer {
+            margin-top: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .book-price { 
+            font-size: 1.25rem; 
+            font-weight: 700; 
+            color: var(--primary-color); 
+        }
+
+        .add-to-cart-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            border: 1px solid #e0e0e0;
+        }
+
+        .add-to-cart-btn:hover { 
+            background-color: var(--primary-color); 
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* --- Cart Sidebar --- */
+        .cart-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+        
+        .cart-overlay.open { opacity: 1; visibility: visible; }
+
+        .cart-modal {
+            position: fixed;
+            top: 0; right: -400px;
+            width: 100%;
+            max-width: 400px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 25px rgba(0,0,0,0.1);
+            z-index: 2001;
+            transition: right 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-modal.open { right: 0; }
+
+        .cart-header {
+            padding: 1.5rem;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .cart-item-img {
+            width: 60px;
+            height: 90px;
+            background: #f0f2f5;
+            border-radius: 4px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        .cart-item-info { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .cart-item-info h4 { font-size: 0.95rem; margin-bottom: 4px; font-weight: 600; line-height: 1.2; }
+        .cart-item-meta { font-size: 0.85rem; color: var(--text-light); }
+        
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .qty-btn {
+            width: 24px; height: 24px;
+            border-radius: 4px;
+            background: #eee;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+            color: #555;
+            transition: 0.2s;
+        }
+        .qty-btn:hover { background: #ddd; }
+
+        .remove-btn {
+            color: var(--danger-color);
+            font-size: 0.8rem;
+            margin-left: auto;
+            background: none;
+            border: none;
+            text-decoration: underline;
+            opacity: 0.8;
+        }
+        .remove-btn:hover { opacity: 1; }
+
+        .cart-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #eee;
+            background: #f9f9f9;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        /* --- Checkout Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .checkout-box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            transform: translateY(20px);
+            transition: transform 0.3s;
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .modal-overlay.active .checkout-box { transform: translateY(0); }
+
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; color: var(--primary-color); }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            transition: border 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        /* --- Toast Notification --- */
+        .toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background-color: #333;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s forwards;
+        }
+        
+        .toast.success { background-color: var(--success-color); }
+        .toast.error { background-color: var(--danger-color); }
+
+        /* --- Footer --- */
+        footer {
+            background-color: var(--primary-dark);
+            color: rgba(255,255,255,0.6);
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 4rem;
+            font-size: 0.9rem;
+        }
+
+        /* --- Empty State --- */
+        .empty-cart {
+            text-align: center;
+            color: var(--text-light);
+            margin-top: 3rem;
+        }
+        .empty-cart i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+
+        /* --- Loading Spinner --- */
+        .spinner {
+            border: 3px solid rgba(0,0,0,0.1);
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            border-left-color: #ffffff;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- Responsive --- */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            .search-bar { display: none; } 
+            .book-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+            .book-image { height: 240px; padding: 10px; }
+            .book-details { padding: 1rem; }
+            .book-title { font-size: 0.95rem; }
+            .cart-modal { width: 85%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container nav-wrapper">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                Librairie Scolaire
+            </div>
+            
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Rechercher un manuel, un auteur...">
+            </div>
+
+            <div class="nav-actions">
+                <button onclick="toggleCart()" aria-label="Ouvrir le panier">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span class="cart-badge" id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container">
+        
+        <!-- Hero Section -->
+        <section class="hero animate-fade-in">
+            <h1>Manuels Scolaires & Ouvrages</h1>
+            <p>La sélection complète pour la Seconde, la Première et la Terminale.</p>
+            <button class="btn btn-primary" onclick="scrollToCatalog()">
+                Explorer le catalogue <i class="fas fa-arrow-down"></i>
+            </button>
+        </section>
+
+        <!-- Catalog Section -->
+        <section id="catalog">
+            <h2 style="margin-bottom: 1.5rem; font-weight: 700; color: var(--primary-color);">Catalogue</h2>
+            
+            <!-- Grade Filters -->
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterBooks('all', this)">Tous</button>
+                <button class="filter-btn" onclick="filterBooks('10', this)">Seconde</button>
+                <button class="filter-btn" onclick="filterBooks('11', this)">Première</button>
+                <button class="filter-btn" onclick="filterBooks('12', this)">Terminale</button>
+            </div>
+
+            <!-- Book Grid -->
+            <div class="book-grid" id="bookGrid">
+                <!-- Books injected by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Librairie Scolaire. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- Cart Overlay & Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-bag" style="margin-right:8px;"></i> Mon Panier</h3>
+            <button onclick="toggleCart()" style="background:none; border:none; color:white; font-size:1.2rem;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-items" id="cartItemsContainer">
+            <!-- Cart items injected here -->
+        </div>
+        <div class="cart-footer">
+            <div class="total-row">
+                <span>Total</span>
+                <span id="cartTotal">0,00 €</span>
+            </div>
+            <button class="btn btn-primary" style="width: 100%; justify-content: center;" onclick="openCheckout()">
+                Passer la commande
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkoutModal">
+        <div class="checkout-box">
+            <h2 style="margin-bottom: 1.5rem; text-align: center; color: var(--primary-color);">Paiement Sécurisé</h2>
+            <form id="checkoutForm" onsubmit="processOrder(event)">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" required placeholder="Jean Dupont">
+                </div>
+                <div class="form-group">
+                    <label>Adresse email</label>
+                    <input type="email" required placeholder="jean@exemple.com">
+                </div>
+                <div class="form-group">
+                    <label>Adresse de livraison</label>
+                    <textarea required rows="3" placeholder="123 Rue de l'École..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Carte Bancaire (Simulation)</label>
+                    <input type="text" placeholder="0000 0000 0000 0000" maxlength="19" pattern="\d*">
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="btn" style="flex:1; border:1px solid #ddd; color: #666;" onclick="closeCheckout()">Annuler</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1;">
+                        <span class="btn-text">Payer</span>
+                        <div class="spinner"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Book Data (UPDATED WITH ALL BOOKS) ---
+        const books = [
+            // --- SECONDE (Grade 10) ---
+            { id: 1, title: "Géographie 2de", author: "A. Gasnier, F. Maillo-Viel", grade: 10, price: 28.50, image: "https://z-cdn-media.chatglm.cn/files/c03347dc-09fa-4dee-8918-a688ff20cc97.jpeg?auth_key=1874792475-3c01069517f44666b84481149b737a56-0-792fbb1adf1ad77e3497ecff9f6432b4" },
+            { id: 2, title: "SES 2", author: "M. Galy, R. Jeannin", grade: 10, price: 25.00, image: "https://z-cdn-media.chatglm.cn/files/38d2f5df-d969-428c-aba1-0281a06473ec.jpeg?auth_key=1874792475-234f9a161a8f4844be0fee66309a8c93-0-da7f98279baa24dae28531960b5854ea" },
+            { id: 3, title: "Histoire 2de", author: "H. Simonneau, M. Navarro", grade: 10, price: 29.90, image: "https://z-cdn-media.chatglm.cn/files/b9510c56-f6c5-4530-8a60-2bf69ff77e6c.jpeg?auth_key=1874792475-9c73e2c4956942108854807fa2014c40-0-3e5690d1ae99dc2c8b7523e397664e96" },
+            { id: 4, title: "Genres et formes de l'argumentation", author: "Magnard", grade: 10, price: 12.00, image: "https://z-cdn-media.chatglm.cn/files/118ced6d-1ad9-4baf-87ec-48d5ae324150.jpeg?auth_key=1874792475-f64fe650220b4c78b38e0ff3ebe41311-0-bef7253a20fc4059d4c6a372a8f58249" },
+            { id: 5, title: "Cahier de FRANÇAIS 2de", author: "Nathan", grade: 10, price: 14.50, image: "https://z-cdn-media.chatglm.cn/files/0b65611d-007a-40d8-939f-6f3545161c12.jpeg?auth_key=1874792475-9eb13b9438b9499e8f40578cdb64bce1-0-cc5fb4af5439e6e7fb232a984180dab1" },
+            { id: 6, title: "Physique Chimie 2", author: "Bellier et al.", grade: 10, price: 26.90, image: "https://z-cdn-media.chatglm.cn/files/1d036470-1349-423c-a4b0-66735f99187e.jpeg?auth_key=1874792845-10046df50b104d76ada1b7fa8ec64d7c-0-f2720e9f893c8f45793d277dd3ab5530" },
+            { id: 7, title: "Mathématiques 2de", author: "Collection Barbazo", grade: 10, price: 29.90, image: "https://z-cdn-media.chatglm.cn/files/0d996bc8-0ccf-4eb9-a6c5-581a3f1ed6a0.jpeg?auth_key=1874792845-d75e66100ef94ca9864875a232e140f5-0-805073cebaa8c3bcfcfc51a6c17cadf8" },
+            { id: 10, title: "La mouche et la glu", author: "OKOUMBA - NKOGHE", grade: 10, price: 6.90, image: "https://z-cdn-media.chatglm.cn/files/ce710fb2-23aa-4a31-ad76-c70fa16b7d55.jpeg?auth_key=1874794664-588f192943d2464cbb773e6362170fb2-0-7ca19ff2dfcd22fd676b2648bf2465ad" },
+            { id: 11, title: "Médée", author: "Pierre Corneille", grade: 10, price: 8.50, image: "https://z-cdn-media.chatglm.cn/files/2f152f61-43f6-4686-ac4c-80aefd8e816b.jpeg?auth_key=1874794664-659cae80fb1a4ba8a3b0e90e437fba95-0-208d4244af745397a96834e84b43eed0" },
+            { id: 12, title: "Anglais Skywalks 2de", author: "Hachette Éducation", grade: 10, price: 19.90, image: "https://z-cdn-media.chatglm.cn/files/c377dcba-5d1f-41f5-9183-da1be9183a42.jpeg?auth_key=1874794664-290334cc4cd249088c177a77c6e13e92-0-d6ba3bd022158eaf683bcf959e5b97b1" },
+            { id: 50, title: "SVT 2de", author: "Collection Denis Baude & Yves Jusserand (Bordas)", grade: 10, price: 29.50, image: "https://z-cdn-media.chatglm.cn/files/0dd47f0a-71fc-45b6-9e65-83f2aab934d3.jpeg?auth_key=1874815304-6b591256d2e94f05947d06be4215e739-0-1dffe9585415544b17c0f0bb80989e34" },
+            { id: 51, title: "Les Impatientes", author: "Djaili Amadou Amal", grade: 10, price: 7.90, image: "https://z-cdn-media.chatglm.cn/files/7bdfa34b-5770-4223-9830-3fb811b19866.jpeg?auth_key=1874815304-323c49d5799e4b5394a34da705c058bf-0-5d3be1bea601d5477fbc5943d8d5c6de" },
+            { id: 52, title: "Naïs Micoulin", author: "Émile Zola (Hatier Classiques & Cie)", grade: 10, price: 9.50, image: "https://z-cdn-media.chatglm.cn/files/08af70bc-bf18-490c-9e46-92ceafaae7d4.jpeg?auth_key=1874815304-4dc74deb564941e6b4514dc33d113227-0-3412fbb31ed39b23aa6b8ac4dd179a48" },
+            { id: 53, title: "L'École des femmes", author: "Molière (Belin Gallimard)", grade: 10, price: 9.90, image: "https://z-cdn-media.chatglm.cn/files/f9cf0da5-b08f-4520-9d0a-2c18fd10b1d5.jpeg?auth_key=1874815304-3ba4c89c35c24b81bfb6221a258ab9c0-0-7a663df3022112c477b425fbd948092a" },
+            { id: 54, title: "La Colonie", author: "Marivaux (Nathan)", grade: 10, price: 8.50, image: "https://z-cdn-media.chatglm.cn/files/cea1a927-46a3-4544-8d29-24d1722a0e31.jpeg?auth_key=1874815304-7679bbd4a4e6415883f4f8a9d60cc7a6-0-17343b148159dd160c94b9726767c76a" },
+            
+            // --- PREMIÈRE GÉNÉRALE (Grade 11) ---
+            { id: 8, title: "Histoire 1ère", author: "Guillaume Le Quintrec", grade: 11, price: 32.00, image: "https://picsum.photos/seed/hist1/300/400" },
+            { id: 9, title: "Maths 1ère Spécialité", author: "Didier", grade: 11, price: 34.50, image: "https://picsum.photos/seed/math1/300/400" },
+            { id: 13, title: "Via latina 1re", author: "Hachette Éducation", grade: 11, price: 22.90, image: "https://z-cdn-media.chatglm.cn/files/2d920b56-a39d-40f3-a875-e6cfdf8797e2.jpeg?auth_key=1874795341-fdf8e09489e34ef88e73b4e7b31255fb-0-2b8ea797af183d5656515492fbd192e7" },
+            { id: 14, title: "SVT 1re", author: "Collection Des Bords du Jardin", grade: 11, price: 29.50, image: "https://z-cdn-media.chatglm.cn/files/73acaa7a-e382-4279-a8c0-306ed21f97a9.jpeg?auth_key=1874795341-b335a53cb5204beb9c592f615b02160b-0-5d26a420473a7128ceab7badc8e15014" },
+            { id: 15, title: "Physique Chimie 1re", author: "Références (Hachette)", grade: 11, price: 30.00, image: "https://z-cdn-media.chatglm.cn/files/57add6e0-5d61-4ebb-b182-bc89f0de9e8c.jpeg?auth_key=1874795341-3bc05fc2067a4fcc9feda579652a37f9-0-860ed0c75cba582511a47b121969eb71" },
+            { id: 16, title: "SES 1re", author: "Hachette", grade: 11, price: 26.90, image: "https://z-cdn-media.chatglm.cn/files/21e62683-085d-4cb5-b894-8c8788749d38.jpeg?auth_key=1874795341-63c44dab4e1e46a292c244b90eb2b5ae-0-12a15c7595ccb4046392b43f672fb307" },
+            { id: 17, title: "Mathématiques Spécialité 1re", author: "Collection Barbazo", grade: 11, price: 32.50, image: "https://z-cdn-media.chatglm.cn/files/82683f19-e5eb-4121-b1b0-46d704e5b653.jpeg?auth_key=1874795341-707fb774135f44aca20604a88a3df534-0-c6b9d5481e83f90edeebf878936a5f95" },
+            { id: 18, title: "Histoire-Géographie, Géopolitique & Sciences politiques", author: "Hachette (Spécialité)", grade: 11, price: 32.90, image: "https://z-cdn-media.chatglm.cn/files/5a37ca82-833a-4c06-b592-4d7fbffd0579.jpeg?auth_key=1874795745-5eb689f97fef4ab189da892c7ac80e96-0-b1899ddaa69618ff6c1bcbe6462e0f88" },
+            { id: 19, title: "SVT 1re", author: "Bordas", grade: 11, price: 30.90, image: "https://z-cdn-media.chatglm.cn/files/69aea76b-4e85-4b59-8bda-289ac4556e43.jpeg?auth_key=1874795745-9f6da2f65d014ffbaf7d2f70f0c508df-0-f12a505b3ec94070dae7bb0333d0afb9" },
+            { id: 34, title: "Cahiers de Douai", author: "Arthur Rimbaud (Hatier)", grade: 11, price: 8.90, image: "https://z-cdn-media.chatglm.cn/files/b031eb80-ac3b-46ae-9759-89e2381840f7.jpeg?auth_key=1874810135-b4f4b18eb4e846f683e90c9fc5588a90-0-6c0573b0b29aa3b3ca53a685f1725ab2" },
+            { id: 35, title: "On ne badine pas avec l'amour", author: "Alfred de Musset (Hatier)", grade: 11, price: 9.50, image: "https://z-cdn-media.chatglm.cn/files/8d6d6901-d86f-42f7-8ff6-dbe69599c85b.jpeg?auth_key=1874810135-9108816f3e794a7bbd522024374c0d9a-0-dd36e6cf18409cedcc977e0ce2e84b64" },
+            { id: 39, title: "Manon Lescaut", author: "Abbé Prévost (Belin Gallimard)", grade: 11, price: 9.90, image: "https://z-cdn-media.chatglm.cn/files/d040a32f-3a29-4dce-86a8-d73182528e4d.jpeg?auth_key=1874811122-72bd357fa481455f8eab56ac486cdc5b-0-f70830d7c108e11dd62d8bd93b04e883" },
+            { id: 40, title: "Les Ronces", author: "Cécile Coulon (Le Castor Astral)", grade: 11, price: 7.50, image: "https://z-cdn-media.chatglm.cn/files/79c28ca9-c727-4b80-87e4-ef56d594a5ad.jpeg?auth_key=1874811122-22fd1b10040f4cc7b965a2b9a410f7de-0-31cc60dbcceef7b6dcc3849f7c2e34fe" },
+            { id: 41, title: "Enseignement Scientifique 1re", author: "Hachette Éducation", grade: 11, price: 23.90, image: "https://z-cdn-media.chatglm.cn/files/a37b325f-ccc2-4bfb-8f92-ad2019502b08.jpeg?auth_key=1874811122-e2bd9ba9e9c24684ac09b028747c8e23-0-3d729390b53eb6318a5ba8df2c966309" },
+            { id: 42, title: "Shine Bright Anglais (B1>B2)", author: "Nathan", grade: 11, price: 21.90, image: "https://z-cdn-media.chatglm.cn/files/5283c13b-92a8-442b-848d-8db9fcb04443.jpeg?auth_key=1874811122-0e594ced64b64e5fa50b42230700708a-0-a9e1184f0bc6eb097fe604f652de9548" },
+            { id: 43, title: "¡Lánzate! Español (B1)", author: "Nathan", grade: 11, price: 22.50, image: "https://z-cdn-media.chatglm.cn/files/7e348ea9-df21-42fb-97af-ab10bdbbdff8.jpeg?auth_key=1874811122-f5ec7626150845f18dd65028a3b9e2f1-0-654cf4609590c28360221e22bee3673c" },
+            { id: 44, title: "Histoire 1re", author: "Magnard", grade: 11, price: 30.90, image: "https://z-cdn-media.chatglm.cn/files/9e93ed26-e81f-4ae2-8fcf-0d066865c794.jpeg?auth_key=1874811122-a4a23eec3c0841c894d64891ef9ae194-0-34011806ce183a2f6a6bf26f5f094822" },
+            { id: 45, title: "Géographie 1re", author: "Magnard", grade: 11, price: 30.90, image: "https://z-cdn-media.chatglm.cn/files/4f929bcb-636e-4df1-aee9-46dd012c9ac9.jpeg?auth_key=1874811122-4baf9e31be4f4e5bbe8de272512201e9-0-f42ea8778d05ab5e7ba88c285df63248" },
+
+            // --- PREMIÈRE STMG (Grade 11) ---
+            { id: 36, title: "Management", author: "L. Corbellini et al.", grade: 11, price: 25.90, image: "https://z-cdn-media.chatglm.cn/files/1b42ed26-20b4-4e33-8f58-1986388d0e0a.jpeg?auth_key=1874810135-a03a151540a84bd0a26bae876a4d15f6-0-758d4fd1a585135bec1459dfecb2d3c3" },
+            { id: 37, title: "Économie", author: "R. Badereddine et al.", grade: 11, price: 25.90, image: "https://z-cdn-media.chatglm.cn/files/bdf9083b-59bd-4a0a-a8b8-56918579b5a4.jpeg?auth_key=1874810135-d933ce041daf47e6947d751a3aa7e7d7-0-12c20826f993069be96cd32d841d5d74" },
+            { id: 38, title: "Droit", author: "C. Laird, C. Lheureux, A. Lucas", grade: 11, price: 24.90, image: "https://z-cdn-media.chatglm.cn/files/1fadf5d4-1ce3-46fb-a62b-faac03e5f40a.jpeg?auth_key=1874810135-67e1fc321eb044d588ddce9ab23524b6-0-2d9dc2e8f7abd574c32af40e2a0ba3cf" },
+
+            // --- TERMINALE GÉNÉRALE (Grade 12) ---
+            { id: 20, title: "SES Terminale", author: "Hachette Éducation", grade: 12, price: 29.90, image: "https://z-cdn-media.chatglm.cn/files/f221750e-b301-4463-821b-bee9da2f47f0.jpeg?auth_key=1874808351-d2bc7cb3a2184941a743884e84521a4e-0-ef60f9790b5f89483afdd783c4b5ad98" },
+            { id: 21, title: "Mathématiques Spécialité Terminale", author: "Collection Barbazo", grade: 12, price: 34.90, image: "https://z-cdn-media.chatglm.cn/files/3adb3e7b-e4fa-405b-b5d7-5d74950c4857.jpeg?auth_key=1874808351-747b1f71f5c24401918108a290e88146-0-1d3a255649be56b0a04634bd93acd8f3" },
+            { id: 22, title: "Philosophie Terminale", author: "Nathan", grade: 12, price: 27.50, image: "https://z-cdn-media.chatglm.cn/files/5350e171-5e47-4e61-8089-5656693a7c34.jpeg?auth_key=1874808351-182ce9cc59d1431e96b4ce39397d318e-0-2243160d4c29fb0b86c3e34a0bc9f415" },
+            { id: 23, title: "Physique Chimie Terminale Spécialité", author: "Hachette Éducation", grade: 12, price: 31.90, image: "https://z-cdn-media.chatglm.cn/files/e2064235-d378-43e5-96bd-b7b186f2697b.jpeg?auth_key=1874808351-ecd7288c0bd34fcd9c292c8879bcecb3-0-0c6c19936153f8b97284174d1a960db3" },
+            { id: 24, title: "SVT Terminale Spécialité", author: "Collection Denis Baude & Yves Jusserand (Bordas)", grade: 12, price: 32.00, image: "https://z-cdn-media.chatglm.cn/files/5b9ed0f6-9ffa-4e57-a45e-b3441c911ddd.jpeg?auth_key=1874808351-8c58a3317c714c6aafe948502ed5a717-0-3572422a175a6f5fc6ebe6537f26cab6" },
+            { id: 25, title: "HGGSP Terminale Spécialité", author: "Hachette Éducation", grade: 12, price: 33.50, image: "https://z-cdn-media.chatglm.cn/files/ca8db2b2-2f70-49b6-99e0-68b0f41e5d2a.jpeg?auth_key=1874808697-9dd3ecec27df4f3f8443c9ecad51f45c-0-857e4211fdbacbf85c8e665f80787611" },
+            { id: 26, title: "Histoire Géographie Terminale", author: "Hachette Éducation", grade: 12, price: 31.90, image: "https://z-cdn-media.chatglm.cn/files/540e60e6-97b1-4347-ac48-4057689e30b1.jpeg?auth_key=1874808697-46f890cf6b9a401fb3c924316860eb09-0-c545187747b68bc8ae544e078f48fcbb" },
+            { id: 27, title: "Enseignement Scientifique Terminale", author: "Hachette Éducation", grade: 12, price: 24.90, image: "https://z-cdn-media.chatglm.cn/files/00d56e89-f876-4f6a-a17f-fce1cc72ea3d.jpeg?auth_key=1874808697-391c1e1bffac4b348c2229053a1f002c-0-f7cae1ee2e2b0e9c45c163647beea882" },
+            { id: 28, title: "Espagnol Dilo en voz alta (B1-B2)", author: "d'italier", grade: 12, price: 22.90, image: "https://z-cdn-media.chatglm.cn/files/0d9f78a3-edd6-4762-b594-5aa62d6fe6d9.jpeg?auth_key=1874808697-0816d6e72edb4cbf89892434d67c3a88-0-613889d43c820b0a246b74df66721d1e" },
+            { id: 29, title: "Anglais Let's Meet up! (B2)", author: "Hatler", grade: 12, price: 23.90, image: "https://z-cdn-media.chatglm.cn/files/1bd17d2c-6d1f-4b88-90b4-e627818b951d.jpeg?auth_key=1874808697-f7a61296e5394b34a9ba419e7193a268-0-5f91b54e53ac6e2b0d37a81c60234f65" },
+
+            // --- TERMINALE STMG (Grade 12) ---
+            { id: 30, title: "Gestion et Finance", author: "S. Da Costa, M. Duvivier et al.", grade: 12, price: 29.90, image: "https://z-cdn-media.chatglm.cn/files/1ed9d3e8-cc70-4344-bca9-8c87f7cfed28.jpeg?auth_key=1874809771-a8e5f938094b4940a30071d4103501a7-0-5bc921b4c599ab9a1d244fef30d02c4d" },
+            { id: 31, title: "Management, Sciences de Gestion et Numérique", author: "Nathan Technique", grade: 12, price: 31.50, image: "https://z-cdn-media.chatglm.cn/files/fc4dd855-f87d-47c9-abf7-954445a05ef1.jpeg?auth_key=1874809771-ce6c3a40e1ec473998b628aa359ad455-0-cefa8bea868037f340826e4fbcd571e3" },
+            { id: 32, title: "Mercatique", author: "Sandrine Jouanard et al.", grade: 12, price: 30.90, image: "https://z-cdn-media.chatglm.cn/files/6bd916e3-7778-429a-a230-e86f12c99e81.jpeg?auth_key=1874809771-c74c701b570f4d75b8addfc28885d14a-0-cc5b56c24cfbbe63ebb46134675fc777" },
+            { id: 33, title: "Droit", author: "J.-C. Diry et al.", grade: 12, price: 26.50, image: "https://z-cdn-media.chatglm.cn/files/6609626e-b94d-4a61-bbe4-a0b0ee52760e.jpeg?auth_key=1874809771-1022ea3a82e2409aa6c24b3c41456e96-0-6e6e5d97a9dd0ad64d91bae342ede816" },
+
+            // --- TERMINALE : Œuvres littéraires & HLP (Grade 12) ---
+            { id: 46, title: "La Peste", author: "Albert Camus (Folio)", grade: 12, price: 7.80, image: "https://z-cdn-media.chatglm.cn/files/6c0e50e5-a49a-45bb-a728-f67ab2b13146.jpeg?auth_key=1874814350-115e9f1737fb48879f2bcc652ea62799-0-1e955005fde7b106b4eac5811858f560" },
+            { id: 47, title: "La Place", author: "Annie Ernaux (Belin Gallimard)", grade: 12, price: 9.90, image: "https://z-cdn-media.chatglm.cn/files/a984c0ef-973b-46ca-89f5-56f24d2f5028.jpeg?auth_key=1874814350-68d3f31871ca49a7a8aa0d1058372720-0-41b27ccfed96114ed742224ed3117a8c" },
+            { id: 48, title: "Incendies", author: "Wajdi Mouawad (Babel)", grade: 12, price: 8.50, image: "https://z-cdn-media.chatglm.cn/files/5d2bf7d2-4423-4d8d-91d6-e7dc4fe3df71.jpeg?auth_key=1874814350-81816cb3d28342f686e422eb3fae1d82-0-f1ff79ad36dfd7c8bb651929ed99a8cb" },
+            { id: 49, title: "Humanités, Littérature et Philosophie", author: "Hachette Éducation (Spécialité)", grade: 12, price: 34.50, image: "https://z-cdn-media.chatglm.cn/files/6b6a3d7e-2c96-4815-8469-1788d98aa991.jpeg?auth_key=1874814350-79414f7ce4d14dda8bd62c7150a6f3c5-0-bd84bd85b6ab28f416e694bc408a3fa4" }
+        ];
+
+        // --- State ---
+        let cart = [];
+        const currencyFormatter = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBooks(books);
+            
+            // Search Listener with debounce
+            const searchInput = document.getElementById('searchInput');
+            let timeout = null;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    const term = e.target.value.toLowerCase();
+                    const filtered = books.filter(book => 
+                        book.title.toLowerCase().includes(term) || 
+                        book.author.toLowerCase().includes(term)
+                    );
+                    renderBooks(filtered);
+                }, 300);
+            });
+        });
+
+        // --- Core Functions ---
+
+        function renderBooks(bookList) {
+            const grid = document.getElementById('bookGrid');
+            grid.innerHTML = '';
+
+            if(bookList.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #999;">
+                        <i class="fas fa-search" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                        <p>Aucun livre ne correspond à votre recherche.</p>
+                    </div>`;
+                return;
+            }
+
+            bookList.forEach((book, index) => {
+                const card = document.createElement('div');
+                card.className = 'book-card animate-fade-in';
+                card.style.animationDelay = `${index * 50}ms`;
+                
+                const gradeLabel = book.grade === 10 ? 'Seconde' : book.grade === 11 ? 'Première' : 'Terminale';
+
+                card.innerHTML = `
+                    <div class="book-image">
+                        <img src="${book.image}" alt="${book.title}" loading="lazy">
+                        <span class="grade-tag">${gradeLabel}</span>
+                    </div>
+                    <div class="book-details">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">${book.author}</div>
+                        <div class="book-footer">
+                            <div class="book-price">${currencyFormatter.format(book.price)}</div>
+                            <button class="add-to-cart-btn" onclick="addToCart(${book.id})" aria-label="Ajouter au panier">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterBooks(grade, btn) {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (grade === 'all') {
+                renderBooks(books);
+            } else {
+                const filtered = books.filter(book => book.grade == grade);
+                renderBooks(filtered);
+            }
+        }
+
+        function scrollToCatalog() {
+            document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // --- Cart Logic ---
+
+        function addToCart(bookId) {
+            const book = books.find(b => b.id === bookId);
+            const existingItem = cart.find(item => item.id === bookId);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+                showToast(`Quantité mise à jour : ${book.title}`, 'success');
+            } else {
+                cart.push({ ...book, quantity: 1 });
+                showToast(`Ajouté au panier : ${book.title}`, 'success');
+            }
+
+            updateCartUI();
+            
+            const badge = document.getElementById('cartCount');
+            badge.classList.remove('bump');
+            void badge.offsetWidth;
+            badge.classList.add('bump');
+        }
+
+        function updateQuantity(bookId, change) {
+            const item = cart.find(i => i.id === bookId);
+            if (!item) return;
+
+            item.quantity += change;
+
+            if (item.quantity <= 0) {
+                removeFromCart(bookId);
+            } else {
+                updateCartUI();
+            }
+        }
+
+        function removeFromCart(bookId) {
+            cart = cart.filter(item => item.id !== bookId);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cartItemsContainer');
+            const countBadge = document.getElementById('cartCount');
+            const totalEl = document.getElementById('cartTotal');
+
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            countBadge.innerText = totalCount;
+            if(totalCount > 0) countBadge.classList.add('visible');
+            else countBadge.classList.remove('visible');
+
+            if (cart.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <i class="fas fa-shopping-basket"></i>
+                        <p>Votre panier est vide.</p>
+                    </div>`;
+                totalEl.innerText = currencyFormatter.format(0);
+                return;
+            }
+
+            let totalPrice = 0;
+            container.innerHTML = cart.map(item => {
+                totalPrice += item.price * item.quantity;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-img">
+                            <img src="${item.image}" alt="${item.title}">
+                        </div>
+                        <div class="cart-item-info">
+                            <h4>${item.title}</h4>
+                            <div class="cart-item-meta">${currencyFormatter.format(item.price)}</div>
+                            <div class="cart-controls">
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span style="font-weight:600; font-size: 0.9rem; min-width: 20px; text-align: center;">${item.quantity}</span>
+                                <button class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                                <button class="remove-btn" onclick="removeFromCart(${item.id})">Supprimer</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = currencyFormatter.format(totalPrice);
+        }
+
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            const overlay = document.getElementById('cartOverlay');
+            const isOpen = modal.classList.contains('open');
+            
+            if (isOpen) {
+                modal.classList.remove('open');
+                overlay.classList.remove('open');
+                document.body.style.overflow = '';
+            } else {
+                modal.classList.add('open');
+                overlay.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // --- Checkout Functions ---
+
+        function openCheckout() {
+            if(cart.length === 0) {
+                showToast("Votre panier est vide !", "error");
+                return;
+            }
+            toggleCart();
+            document.getElementById('checkoutModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCheckout() {
+            document.getElementById('checkoutModal').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function processOrder(e) {
+            e.preventDefault();
+            
+            const btn = e.target.querySelector('button[type="submit"]');
+            const btnText = btn.querySelector('.btn-text');
+            const spinner = btn.querySelector('.spinner');
+
+            btnText.style.display = 'none';
+            spinner.style.display = 'block';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                closeCheckout();
+                cart = []; 
+                updateCartUI();
+                
+                showToast("Commande validée avec succès !", "success");
+                
+                e.target.reset();
+                btnText.style.display = 'block';
+                spinner.style.display = 'none';
+                btn.disabled = false;
+
+            }, 2000);
+        }
+
+        // --- Toast Notification System ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            
+            const icon = type === 'success' ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-exclamation-circle"></i>';
+            
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.addEventListener('transitionend', () => toast.remove());
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
